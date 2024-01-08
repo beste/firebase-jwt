@@ -5,12 +5,9 @@ namespace Beste\Firebase\JWT\Tests\Token;
 use Beste\Cache\InMemoryCache;
 use Beste\Clock\FrozenClock;
 use Beste\Clock\SystemClock;
-use Beste\Firebase\JWT\Builder as BuilderInterface;
-use Beste\Firebase\JWT\IdTokenVerifier;
 use Beste\Firebase\JWT\Signer\CertUrl;
 use Beste\Firebase\JWT\Signer\GooglePublicKeys;
 use Beste\Firebase\JWT\Tests\TestCase;
-use Beste\Firebase\JWT\Token\Builder;
 use Beste\Firebase\JWT\Token\SecureIdTokenVerifier;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Http\Discovery\Psr18ClientDiscovery;
@@ -20,7 +17,6 @@ use Psr\Clock\ClockInterface;
 
 /**
  * @covers \Beste\Firebase\JWT\Token\SecureIdTokenVerifier
- * @covers \Beste\Firebase\JWT\Signer\CertUrl
  *
  * @internal
  */
@@ -28,8 +24,7 @@ final class SecureIdTokenVerifierTest extends TestCase
 {
     public function testItVerifiesAValidIdToken(): void
     {
-        $uid = 'uid';
-        $customToken = $this->builder()->forUser($uid)->getToken();
+        $customToken = self::customTokenBuilder()->forUser($uid = 'uid')->getToken();
 
         $idToken = self::customTokenExchanger()
             ->exchangeCustomTokenForIdToken($customToken);
@@ -45,7 +40,7 @@ final class SecureIdTokenVerifierTest extends TestCase
     {
         $tenantId = self::tenantId();
 
-        $customToken = $this->builder()
+        $customToken = self::customTokenBuilder()
             ->forUser('uid')
             ->forTenant($tenantId)
             ->getToken();
@@ -59,7 +54,7 @@ final class SecureIdTokenVerifierTest extends TestCase
 
     public function testItRejectsAnExpiredIdToken(): void
     {
-        $customToken = $this->builder()
+        $customToken = self::customTokenBuilder()
             ->forUser('uid')
             ->expiresAfter(new \DateInterval('PT10M'))
             ->getToken();
@@ -81,31 +76,20 @@ final class SecureIdTokenVerifierTest extends TestCase
         $futureClock = FrozenClock::fromUTC();
         $futureClock->setTo($futureClock->now()->modify('+1 hour'));
 
-        $customToken = $this->builder($correctClock)
+        $customToken = self::customTokenBuilder($correctClock)
             ->forUser('uid')
             ->expiresAfter(new \DateInterval('PT10M'))
             ->getToken();
 
         $idToken = self::customTokenExchanger()->exchangeCustomTokenForIdToken($customToken);
 
-        // It is one hour later, but the token expired after 10 Minutes
+        // It is one hour later, but the token expired after 10 minutes, so 50 minutes ago
         $this->verifier($futureClock)
             ->withLeeway(new \DateInterval('PT51M'))
             ->verify($idToken);
     }
 
-    private function builder(?ClockInterface $clock = null): BuilderInterface
-    {
-        $clock ??= SystemClock::create();
-
-        return (new Builder(
-            clientEmail: self::variables()->clientEmail(),
-            privateKey: self::variables()->privateKey(),
-            clock: $clock,
-        ));
-    }
-
-    private function verifier(?ClockInterface $clock = null): IdTokenVerifier
+    private function verifier(?ClockInterface $clock = null): SecureIdTokenVerifier
     {
         $clock ??= SystemClock::create();
 

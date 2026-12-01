@@ -1,3 +1,0 @@
-# Managing Session Cookies
-
-(tbd)

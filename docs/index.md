@@ -10,7 +10,7 @@ If you're having any issue to use the library, please [create a GH issue].
 
 ## License
 
-The project is licensed under the 3-Clause BSD License license, see [LICENSE file].
+The project is licensed under the 3-Clause BSD License, see [LICENSE file].
 
 [Custom Tokens]: https://firebase.google.com/docs/auth/admin/create-custom-tokens
 [ID Tokens]: https://firebase.google.com/docs/auth/admin/verify-id-tokens

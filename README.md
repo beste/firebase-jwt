@@ -7,7 +7,7 @@ manage [Session Cookies].
 [![Packagist PHP Version Support](https://img.shields.io/packagist/php-v/beste/firebase-jwt)](https://packagist.org/packages/beste/firebase-jwt)
 [![Monthly Downloads](https://img.shields.io/packagist/dm/beste/firebase-jwt.svg)](https://packagist.org/packages/beste/firebase-jwt/stats)
 [![Total Downloads](https://img.shields.io/packagist/dt/beste/firebase-jwt.svg)](https://packagist.org/packages/beste/firebase-jwt/stats)
-[![Tests](https://github.com/beste/firebase-jwt/actions/workflows/tests.yml/badge.svg)](https://github.com/beste/firebase-jwt/actions/workflows/tests.yml)
+[![CI](https://github.com/beste/firebase-jwt/actions/workflows/ci.yml/badge.svg)](https://github.com/beste/firebase-jwt/actions/workflows/ci.yml)
 
 ## Installation
 

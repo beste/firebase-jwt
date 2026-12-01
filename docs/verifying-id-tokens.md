@@ -1,3 +1,0 @@
-# Verifying ID Tokens
-
-(tbd)

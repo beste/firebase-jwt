@@ -129,7 +129,7 @@ jobs:
           echo "::add-matcher::${{ runner.tool_cache }}/php.json"
 
       - name: Static Analysis
-        run: tools/phpstan --ansi analyse
+        run: tools/.phpstan/vendor/bin/phpstan --ansi analyse
 
   unit-tests:
     name: Unit Tests (PHP ${{ matrix.php }}, ${{ matrix.dependencies }})
@@ -193,6 +193,23 @@ jobs:
           else
             composer update --no-interaction --no-progress --ansi ${{ matrix.composer-options }}
           fi
+
+      - name: Cache Phive tools
+        id: phive-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            tools/composer-normalize
+            tools/php-cs-fixer
+            tools/phpunit
+          key: ${{ runner.os }}-phive-tools-${{ hashFiles('.phive/phars.xml') }}
+
+      - name: Install Phive tools
+        if: steps.phive-cache.outputs.cache-hit != 'true'
+        env:
+          GITHUB_AUTH_TOKEN: ${{ github.token }}
+        run: composer tools:install
+
       - name: Setup Problem Matchers
         run: |
           echo "::add-matcher::${{ runner.tool_cache }}/php.json"
@@ -256,7 +273,7 @@ jobs:
           - id: rector
             name: Rector
             php: "8.5"
-            command: tools/rector --ansi --dry-run
+            command: tools/.rector/vendor/bin/rector --ansi --dry-run
           - id: php-cs-fixer
             name: PHP CS Fixer
             php: "8.4"
@@ -310,6 +327,23 @@ jobs:
         if: ${{ matrix.id == 'rector' }}
         run: composer --working-dir=tools/.rector install --no-interaction --no-progress --ansi
 
+      - name: Cache Phive tools
+        if: ${{ matrix.id != 'rector' }}
+        id: phive-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            tools/composer-normalize
+            tools/php-cs-fixer
+            tools/phpunit
+          key: ${{ runner.os }}-phive-tools-${{ hashFiles('.phive/phars.xml') }}
+
+      - name: Install Phive tools
+        if: ${{ matrix.id != 'rector' && steps.phive-cache.outputs.cache-hit != 'true' }}
+        env:
+          GITHUB_AUTH_TOKEN: ${{ github.token }}
+        run: composer tools:install
+
       - name: Run ${{ matrix.name }}
         run: ${{ matrix.command }}
 
@@ -355,6 +389,23 @@ jobs:
 
       - name: Install dependencies with Composer
         run: composer update --no-interaction --no-progress --ansi
+
+      - name: Cache Phive tools
+        id: phive-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            tools/composer-normalize
+            tools/php-cs-fixer
+            tools/phpunit
+          key: ${{ runner.os }}-phive-tools-${{ hashFiles('.phive/phars.xml') }}
+
+      - name: Install Phive tools
+        if: steps.phive-cache.outputs.cache-hit != 'true'
+        env:
+          GITHUB_AUTH_TOKEN: ${{ github.token }}
+        run: composer tools:install
+
       - name: Cache PHPUnit static analysis cache
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
